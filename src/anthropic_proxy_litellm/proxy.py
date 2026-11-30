@@ -160,6 +160,7 @@ class LiteLLMProxy:
         self._server: Any = None  # uvicorn.Server, typed as Any to keep import lazy
         self._tmp_config: Path | None = None  # temp YAML created from model_list
         self._saved_config_file_path: str | None = None
+        self._saved_chat_completions_setting: bool | None = None
         self._started: bool = False
 
     # -- Context manager -------------------------------------------------------
@@ -240,6 +241,7 @@ class LiteLLMProxy:
             logger.info('Proxy ready.')
             self._started = True
         except BaseException:
+            self._restore_chat_completions_setting()
             # Clean up resources created during the failed start attempt.
             if self._tmp_config is not None:
                 with contextlib.suppress(OSError):
@@ -286,6 +288,7 @@ class LiteLLMProxy:
 
             self._started = False
         finally:
+            self._restore_chat_completions_setting()
             self._instance_lock.release()
 
     # -- Public API: SDK helpers -----------------------------------------------
@@ -420,7 +423,13 @@ class LiteLLMProxy:
 
     def _start_proxy(self, config_path: Path) -> Any:
         """Start the LiteLLM proxy in-process on a daemon thread."""
+        import litellm
         import uvicorn
+
+        setting = 'use_chat_completions_url_for_anthropic_messages'
+        if hasattr(litellm, setting) and 'LITELLM_USE_CHAT_COMPLETIONS_URL_FOR_ANTHROPIC_MESSAGES' not in os.environ:
+            self._saved_chat_completions_setting = getattr(litellm, setting)
+            setattr(litellm, setting, True)
 
         os.environ['CONFIG_FILE_PATH'] = str(config_path)
 
@@ -452,6 +461,13 @@ class LiteLLMProxy:
         thread = threading.Thread(target=server.run, daemon=True)
         thread.start()
         return server
+
+    def _restore_chat_completions_setting(self) -> None:
+        if self._saved_chat_completions_setting is not None:
+            import litellm
+
+            litellm.use_chat_completions_url_for_anthropic_messages = self._saved_chat_completions_setting
+            self._saved_chat_completions_setting = None
 
     def _wait_for_proxy(self, timeout: int = 60) -> None:
         """Poll the proxy health endpoint until it responds or timeout expires.
