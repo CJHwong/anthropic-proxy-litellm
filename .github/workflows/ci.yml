@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Python 3.11 checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LITELLM_TELEMETRY: 'False'
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install uv
+        run: python -m pip install uv==0.13.8
+      - name: Install dependencies
+        run: uv sync --locked --group dev
+      - name: Lint
+        run: uv run --locked ruff check src/ examples/ tests/
+      - name: Check types
+        run: uv run --locked ty check src/
+      - name: Test proxy with a local backend
+        run: uv run --locked python -m unittest discover -s tests
