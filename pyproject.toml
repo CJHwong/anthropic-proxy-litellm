@@ -2,7 +2,7 @@
 name = "anthropic-proxy-litellm"
 version = "0.2.0"
 description = "In-process LiteLLM proxy for Anthropic-compatible API access to any LLM"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "certifi>=2026.10.23",
     "claude-agent-sdk>=0.1.0",
@@ -19,7 +19,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 src = ["src"]
 
 [tool.ruff.lint]
@@ -37,4 +37,4 @@ select = [
 known-first-party = ["anthropic_proxy_litellm"]
 
 [tool.ty.environment]
-python-version = "3.10"
+python-version = "3.11"
