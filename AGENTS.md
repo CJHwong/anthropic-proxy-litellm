@@ -12,7 +12,7 @@ In-process LiteLLM proxy (`LiteLLMProxy`). Use as a context manager or via expli
 uv sync --group dev          # install deps + dev tools
 uv run ruff check src/ examples/   # lint
 uv run ruff format src/ examples/  # format
-uv run ty check src/               # type check (Python 3.10 target)
+uv run ty check src/               # type check (Python 3.11 target)
 ```
 
 ## Architecture
@@ -41,6 +41,6 @@ Single public class in `src/anthropic_proxy_litellm/proxy.py`. Config resolution
 
 ## Conventions
 
-- Python 3.10+ (`from __future__ import annotations` everywhere, `typing_extensions.Self` under `TYPE_CHECKING`)
+- Python 3.11+ (`from __future__ import annotations` everywhere, `typing.Self` under `TYPE_CHECKING`)
 - Single quotes, ruff-formatted
 - Ruff rules: E, F, I, UP, B, SIM, RUF

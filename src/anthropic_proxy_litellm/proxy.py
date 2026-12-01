@@ -34,8 +34,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from typing import Self
+
     from claude_agent_sdk import ClaudeAgentOptions
-    from typing_extensions import Self
 
 import yaml
 
