@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 dependencies = [
     "certifi>=2026.10.23",
     "claude-agent-sdk>=0.1.0",
-    "litellm[proxy]>=1.81.6",
+    "litellm[proxy]>=1.100.4",
     "python-dotenv>=1.0.0",
     "pyyaml>=6.0",
 ]
