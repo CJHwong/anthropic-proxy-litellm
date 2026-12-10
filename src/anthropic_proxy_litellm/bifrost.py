@@ -1,6 +1,6 @@
 """BifrostProxy — managed Bifrost gateway with subprocess lifecycle.
 
-**Experimental.**  This module uses ``npx @maximhq/bifrost`` to download and
+**Experimental.**  This module uses npx to download a pinned Bifrost release and
 run the Bifrost binary, which requires Node.js 18+ on the host.  This is not
 a preferred distribution method for production use — it exists solely for
 benchmarking and evaluation against :class:`LiteLLMProxy`.
@@ -98,6 +98,9 @@ if TYPE_CHECKING:
     from claude_agent_sdk import ClaudeAgentOptions
 
 __all__ = ['BifrostProxy']
+
+_BIFROST_PACKAGE = '@maximhq/bifrost@1.6.3'
+_BIFROST_TRANSPORT = 'v2.9.0'
 
 logger = logging.getLogger(__name__)
 
@@ -359,7 +362,10 @@ class BifrostProxy:
         """Start Bifrost as a subprocess via npx."""
         cmd = [
             'npx',
-            '@maximhq/bifrost',
+            '--yes',
+            _BIFROST_PACKAGE,
+            '--transport-version',
+            _BIFROST_TRANSPORT,
             '-port',
             str(self._port),
             '-host',
