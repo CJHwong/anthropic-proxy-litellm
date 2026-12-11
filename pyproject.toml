@@ -7,9 +7,15 @@ dependencies = [
     "certifi>=2026.10.23",
     "claude-agent-sdk>=0.1.0",
     "litellm[proxy]>=1.100.4",
+    "meteorjson[orjson]>=3.13,<4",
     "python-dotenv>=1.0.0",
     "pyyaml>=6.0",
 ]
+
+[tool.uv]
+# orjson has unpatched critical CVEs. Install the Trail of Bits shim instead;
+# litellm still declares the dependency, so exclude it from resolution.
+exclude-dependencies = ["orjson"]
 
 [dependency-groups]
 dev = ["ruff>=0.14", "ty>=0.0.14"]
